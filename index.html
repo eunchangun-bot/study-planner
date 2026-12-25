@@ -126,6 +126,32 @@
             font-weight: 400;
         }
 
+        .dday-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-height: 40px;
+            padding: 0 13px;
+            border-radius: 10px;
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .dday-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .dday-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.01em;
+        }
+
         .top-actions {
             display: flex;
             align-items: center;
@@ -1043,6 +1069,10 @@
                 <span class="app-subtitle">PLANNER</span>
             </div>
             <div class="top-actions">
+                <div class="dday-badge" aria-label="2028 수능 디데이">
+                    <span class="dday-label">2028 수능</span>
+                    <span id="csat-dday-val" class="dday-value tabular-nums">D---</span>
+                </div>
                 <button type="button" id="open-textbooks-btn" class="btn-ghost">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
@@ -2044,11 +2074,40 @@
                 renderPlans();
             }
 
+            // ==========================================
+            // 13. 2028 수능 D-Day 계산 및 자동 갱신
+            // ==========================================
+            function renderDDay() {
+                const now = new Date();
+                const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const csatDate = new Date(2027, 10, 18); // 2027년 11월 18일 (2028학년도 수능)
+                const diffDays = Math.round((csatDate - todayMidnight) / (1000 * 60 * 60 * 24));
+
+                let ddayText = 'D-DAY';
+                if (diffDays > 0) {
+                    ddayText = `D-${diffDays}`;
+                } else if (diffDays < 0) {
+                    ddayText = `D+${Math.abs(diffDays)}`;
+                }
+
+                const ddayEl = document.getElementById('csat-dday-val');
+                if (ddayEl && ddayEl.textContent !== ddayText) {
+                    ddayEl.textContent = ddayText;
+                }
+            }
+
             window.addEventListener('DOMContentLoaded', () => {
                 loadData();
                 renderSubjectLegend();
                 bindEvents();
                 renderAll();
+                renderDDay();
+
+                // 자정이 지나거나 앱을 다시 열었을 때 D-Day 자동 갱신
+                setInterval(renderDDay, 60 * 1000);
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) renderDDay();
+                });
             });
         })();
     </script>
